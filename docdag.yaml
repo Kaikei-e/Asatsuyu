@@ -1,0 +1,114 @@
+preset: adr
+dir: docs/adr
+id_width: 4
+
+# ADRs use 4-digit zero-padded IDs with kebab-case slugs (e.g. 0001-effect-system-permanent-non-goal.md).
+filename: "{id}-{slug}.md"
+template: docs/adr/template.md
+
+# Restrict status to the four lifecycle states so typos or non-standard values
+# fail validation.
+status_values: [proposed, accepted, superseded, withdrawn]
+
+# Report cycles that only the union of supersedes and depends-on closes.
+acyclic_union: true
+
+# Validate wikilink and relative Markdown references to 4-digit Asatsuyu ADRs.
+references:
+  dangling: error
+  pattern: '^(?i)(?:adr-?)?(\d{4})$'
+  scan: [body, frontmatter]
+
+# Every ADR body carries the five core H2 headings from docs/adr/template.md in order.
+sections:
+  required: ["コンテキスト", "決定", "言語憲章との関係", "検討した代替案", "影響・結果"]
+  level: 2
+  ordered: true
+
+# Declared frontmatter schema validated structurally and exposed via
+# `docdag query --format json` (read by `asatsuyu-harness preflight`).
+fields:
+  title:
+    required: true
+  date:
+    required: true
+  affected_crates:
+    type: list
+    required: true
+    min_items: 1
+    one_of:
+      - asatsuyu-syntax
+      - asatsuyu-lexer
+      - asatsuyu-parser
+      - asatsuyu-ast
+      - asatsuyu-hir
+      - asatsuyu-ty
+      - asatsuyu-backend-python
+      - asatsuyu-runtime-python
+      - asatsuyu-cli
+      - editors-vscode
+      - scripts
+      - docs
+      - ci
+      - repo-wide
+  tags:
+    type: list
+    one_of:
+      - architecture
+      - language-design
+      - syntax
+      - parser
+      - hir
+      - type-system
+      - purity
+      - ffi
+      - codegen
+      - runtime
+      - cli
+      - lsp
+      - formatter
+      - diagnostics
+      - testing
+      - tooling
+      - harness
+      - docs
+      - ci-cd
+      - editor
+
+# Strict: raise warn-by-default structural findings to error so malformed records
+# never land.
+structural:
+  missing_frontmatter: error
+  unstructured_supersedes: error
+  unmanaged_file: error
+
+# Preset rules restated so superseded_orphan is error and accepted ADRs cannot
+# depend on withdrawn ADRs.
+rules:
+  - name: status_drift
+    severity: error
+    when:
+      via_inbound:
+        edge: supersedes
+        attr:
+          status: { subset_of: [accepted, superseded] }
+      attr:
+        status: { not: superseded }
+    message: "has inbound supersedes but status is not superseded"
+  - name: superseded_orphan
+    severity: error
+    when:
+      not_inbound: supersedes
+      attr:
+        status: { eq: superseded }
+    message: "status is superseded but no document supersedes it"
+  - name: accepted_depends_on_withdrawn
+    severity: error
+    when:
+      attr:
+        status: { eq: accepted }
+      via:
+        edge: depends-on
+        attr:
+          status: { eq: withdrawn }
+    message: "accepted document depends on a withdrawn document"

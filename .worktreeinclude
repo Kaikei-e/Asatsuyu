@@ -1,0 +1,4 @@
+# Local untracked Claude Code permissions carried into fresh git worktrees.
+# Shared harness config (.claude/settings.json, .claude/skills/, .claude/rules/,
+# .claude/agents/) is tracked in git directly.
+.claude/settings.local.json

@@ -1,0 +1,7 @@
+# Intentional 0-byte files allowed by `asatsuyu-harness hygiene`.
+[untracked_empty]
+globs = [
+  "**/__init__.py",
+  "**/.gitkeep",
+  "**/py.typed",
+]

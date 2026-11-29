@@ -1,3 +1,19 @@
+---
+title: 純粋性の機構を呼び出しグラフ上の不動点 + opt-in 宣言とする
+date: 2026-07-28
+status: accepted
+tags: [language-design, hir, type-system, purity, diagnostics]
+affected_crates:
+  - asatsuyu-syntax
+  - asatsuyu-lexer
+  - asatsuyu-parser
+  - asatsuyu-ast
+  - asatsuyu-hir
+  - asatsuyu-ty
+  - asatsuyu-cli
+  - docs
+depends-on: ["0001"]
+---
 # 0002: 純粋性の機構を呼び出しグラフ上の不動点 + opt-in 宣言とする
 
 - ステータス: 採用

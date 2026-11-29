@@ -1,3 +1,10 @@
+---
+title: 効果システムを永久 Non-Goal とし、純粋性区別の機構選定は先送りする
+date: 2026-07-27
+status: accepted
+tags: [language-design, type-system, purity]
+affected_crates: [asatsuyu-ty, docs]
+---
 # 0001: 効果システムを永久 Non-Goal とし、純粋性区別の機構選定は先送りする
 
 - ステータス: 採用

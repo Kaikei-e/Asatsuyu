@@ -1,0 +1,92 @@
+name: ADR supersedes graph
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/adr/**"
+      - "docdag.yaml"
+      - "scripts/lint/adr.sh"
+      - "scripts/lint/run.sh"
+      - "scripts/harness/**"
+      - ".github/workflows/adr-graph.yml"
+  pull_request:
+    paths:
+      - "docs/adr/**"
+      - "docdag.yaml"
+      - "scripts/lint/adr.sh"
+      - "scripts/lint/run.sh"
+      - "scripts/harness/**"
+      - ".github/workflows/adr-graph.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # Append-only history check diffs against merge base, so full history is required.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Cache DocDag binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/go/bin/docdag
+          key: docdag-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/lint/adr.sh') }}
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: false
+
+      - name: Install DocDag
+        run: |
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+          if [ ! -x "$HOME/go/bin/docdag" ]; then
+            docdag_version="$(sed -n 's/^readonly DOCDAG_VERSION="\([^"]*\)"/\1/p' scripts/lint/adr.sh | head -n 1)"
+            test -n "$docdag_version"
+            go install "github.com/Kaikei-e/DocDag/cmd/docdag@${docdag_version}"
+          fi
+
+      - name: Fetch base branch
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+        run: git fetch --no-tags origin "$BASE_REF"
+
+      - name: Resolve lint base
+        id: lint_base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "base=origin/${BASE_REF}" >> "$GITHUB_OUTPUT"
+          elif [ -n "$BEFORE_SHA" ] && [[ ! "$BEFORE_SHA" =~ ^0+$ ]] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            echo "base=${BEFORE_SHA}" >> "$GITHUB_OUTPUT"
+          else
+            echo "base=HEAD~1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run ADR graph checks
+        env:
+          LINT_BASE: ${{ steps.lint_base.outputs.base }}
+        run: ./scripts/lint/run.sh adr

@@ -1,4 +1,4 @@
-.PHONY: dev dev-release build-wheel test check fmt verify-ffi pytest package-install ci docs-sync release-gate
+.PHONY: dev dev-release build-wheel test check fmt verify-ffi pytest package-install ci docs-sync adr harness lint lint-list release-gate
 
 # Rust workspace directory
 CARGO_DIR := asatsuyu
@@ -58,6 +58,22 @@ ci: fmt check test dev pytest verify-ffi package-install
 docs-sync:
 	python scripts/check_docs_sync.py
 
-## Run the full release gate locally (ci + docs-sync)
-release-gate: ci docs-sync
+## Run ADR graph validation (docdag validate --immutable-since + adr-gate + lint --strict)
+adr:
+	./scripts/lint/run.sh adr
+
+## Run agent harness selfcheck, crate-deps, hygiene, and harness tests
+harness:
+	./scripts/lint/run.sh harness
+
+## Run canonical lint gate (override with TARGET=rust|python|adr|docs|harness|workflow-safety|repo|all)
+lint:
+	./scripts/lint/run.sh $(or $(TARGET),repo)
+
+## List valid canonical lint targets
+lint-list:
+	./scripts/lint/run.sh --list
+
+## Run the full release gate locally (ci + docs-sync + adr + harness)
+release-gate: ci docs-sync adr harness
 	@echo "RELEASE GATE: PASS"

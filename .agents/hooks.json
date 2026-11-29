@@ -1,0 +1,57 @@
+{
+  "asatsuyu-agent-harness": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" agy-hook session-start",
+        "timeout": 30
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command|Bash|shell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" agy-hook pre-shell",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" agy-hook pre-adr-read",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|Edit|Write|NotebookEdit|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" agy-hook pre-edit",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content|Edit|Write|NotebookEdit|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" agy-hook post-edit",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" agy-hook stop",
+        "timeout": 60
+      }
+    ]
+  }
+}

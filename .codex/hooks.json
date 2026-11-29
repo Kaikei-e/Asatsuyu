@@ -1,0 +1,85 @@
+{
+  "description": "ADR-first preflight gate and Asatsuyu safety guards across SessionStart, PreToolUse, and Stop.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" preflight --hook",
+            "timeout": 30,
+            "statusMessage": "Validating the ADR graph"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" selfcheck --hook",
+            "timeout": 30,
+            "statusMessage": "Running agent harness self-check"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" guard-protected",
+            "timeout": 10,
+            "statusMessage": "Checking protected paths"
+          }
+        ]
+      },
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" preflight --hook",
+            "timeout": 30,
+            "statusMessage": "Running ADR preflight"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" guard-exec",
+            "timeout": 10,
+            "statusMessage": "Checking push and unsafe autofix commands"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" guard-adr-read",
+            "timeout": 10,
+            "statusMessage": "Checking shell ADR reads"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/scripts/harness/asatsuyu-harness\" lint-changed --hook",
+            "timeout": 60,
+            "statusMessage": "Running changed-file lint gate"
+          }
+        ]
+      }
+    ]
+  }
+}

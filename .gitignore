@@ -3,13 +3,18 @@ dist/
 asatsuyu/target/
 docs/research/
 
-# AI agents / Claude Code — skills are shared, everything else is machine-local
+# AI agents & local harness overrides (shared hooks/skills/rules/agents are tracked)
 .claude/*
+!.claude/settings.json
 !.claude/skills/
+!.claude/rules/
+!.claude/agents/
+.claude/settings.local.json
+.codex/*
+!.codex/hooks.json
 .mcp.json
 
 .serena/
 __pycache__/
 editors/vscode/node_modules/
 *.vsix
-.codex
