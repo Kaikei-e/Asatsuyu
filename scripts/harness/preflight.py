@@ -568,7 +568,7 @@ def _run_hook(
     if val.missing_binary:
         stderr.write(
             "ADR PREFLIGHT BLOCKED (docdag not on PATH):\n"
-            "  FIX: install docdag (`go install github.com/Kaikei-e/DocDag/cmd/docdag@v0.8.0`) and ensure it is on PATH.\n"
+            "  FIX: install docdag (`go install github.com/Kaikei-e/DocDag/cmd/docdag@v0.9.0`) and ensure it is on PATH.\n"
         )
         return 2
     if val.returncode != 0:
