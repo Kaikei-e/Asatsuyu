@@ -1,18 +1,18 @@
 ---
-title: 決定内容を一文で記述する（ADR 番号は含めない）
-date: YYYY-MM-DD
-status: proposed
+title: {{ printf "%q" .Title }}
+date: {{ .Date }}
+status: {{ .Status }}
 tags:
   - architecture
 affected_crates:
   - repo-wide
-# depends-on: ["NNNN"]   # 前提・拡張する既存 ADR がある場合のみ記載（空 stub 禁止）
+{{ if .EdgeBlock }}{{ .EdgeBlock }}{{ else }}# depends-on: ["NNNN"]   # 前提・拡張する既存 ADR がある場合のみ記載（空 stub 禁止）
 # supersedes: ["NNNN"]   # 既存 ADR を完全置換する場合のみ、accepted 昇格時に記載（空 stub 禁止）
----
-# NNNN: 決定内容を一文で記述する
+{{ end }}---
+# {{ .ID }}: {{ .Title }}
 
 - ステータス: 提案（確定時に「採用」へ更新）
-- 日付: YYYY-MM-DD
+- 日付: {{ .Date }}
 
 <!-- 以下の 5 つの H2 見出しは docdag.yaml の `sections:` で必須・この順序を強制されている。
      改名・省略・順序変更をしないこと（missing_section / section_order エラー）。 -->
